@@ -218,7 +218,28 @@ async function recibirVideoDeRoy(media: MediaWa) {
 
 // ---------------------------------------------------------------- publicar
 const sinAcentos = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-const ES_PUBLICAR = /^\s*(ya\s+)?(publica(r|lo|la)?|subelo)\b/;
+const ES_PUBLICAR_EXACTO = /^\s*(ya\s+)?(publica(r|lo|la)?|subelo|subela|subir)\b/;
+const ES_PUBLICAR = { test: (t: string) => ES_PUBLICAR_EXACTO.test(t) || pareceraPublicar(t) };
+
+/** Distancia de edición (con letras volteadas) para aguantar errores de dedo. */
+function distancia(a: string, b: string): number {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  return d[a.length][b.length];
+}
+
+/** "publciar", "pulicar", "publicra"… pero NO preguntas como "ya se publicó" o "publicaste". */
+function pareceraPublicar(t: string): boolean {
+  const palabras = t.trim().split(/\s+/);
+  const w = (palabras[0] === "ya" ? palabras[1] : palabras[0]) ?? "";
+  if (w.length < 6 || /^publica(d|st|ron)|^publico$/.test(w) || t.includes("?")) return false;
+  return ["publicar", "publicalo", "publicala"].some((p) => distancia(w, p) <= 2);
+}
 const ES_CANCELAR = /^\s*(cancela(r|lo)?|no (lo )?publiques|borra(lo)?)\b/;
 const ALIAS: Record<Red, RegExp> = {
   instagram: /\b(instagram|insta|ig)\b/,
