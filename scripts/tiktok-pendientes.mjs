@@ -39,7 +39,7 @@ async function guardar(id, cambios) {
 async function borrarSiYaNoSeOcupa(p, resultados) {
   const faltan = Object.values(resultados).some((x) => !x.ok && !x.omitido);
   if (faltan || p.archivo_borrado_at) return;
-  const prefijos = Array.from({ length: p.partes || 1 }, (_, i) => ruta(p.id, i));
+  const prefijos = [...Array.from({ length: p.partes || 1 }, (_, i) => ruta(p.id, i)), `${p.id}/instagram.mp4`];
   await fetch(`${URL}/storage/v1/object/publicaciones`, {
     method: "DELETE",
     headers: { ...H, "Content-Type": "application/json" },

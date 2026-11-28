@@ -1,5 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import { guardarVideo, leerVideo, borrarVideo } from "@/lib/publicador/almacen";
+import { guardarVideo, leerVideo, borrarVideo, urlParaInstagram } from "@/lib/publicador/almacen";
 import { infoMp4, type InfoVideo } from "@/lib/publicador/mp4-info";
 import { escribirCopys, editarCopys, transcribir } from "@/lib/publicador/copy";
 import {
@@ -281,7 +281,7 @@ async function publicar(p: Publicacion, redes: Red[]) {
           .then(guardar)
       );
 
-    if (redes.includes("instagram") && copy.instagram) correr("instagram", () => publicarInstagram(video, copy.instagram!, info));
+    if (redes.includes("instagram") && copy.instagram) correr("instagram", async () => publicarInstagram(await urlParaInstagram(p.id, video), copy.instagram!, info));
     if (redes.includes("facebook") && copy.facebook) correr("facebook", () => publicarFacebook(video, copy.facebook!, info, nombre));
     if (redes.includes("youtube") && copy.youtube) correr("youtube", () => publicarYouTube(video, copy.youtube!));
     if (redes.includes("tiktok") && copy.tiktok) {

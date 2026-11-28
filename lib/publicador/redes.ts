@@ -8,7 +8,6 @@ import type { InfoVideo } from "@/lib/publicador/mp4-info";
 
 const GRAPH_FB = "https://graph.facebook.com/v21.0";
 const GRAPH_IG = "https://graph.instagram.com/v21.0";
-const RUPLOAD_IG = "https://rupload.facebook.com/ig-api-upload/v21.0";
 const RUPLOAD_FB = "https://rupload.facebook.com/video-upload/v21.0";
 const TIKTOK_API = "https://open.tiktokapis.com/v2";
 
@@ -48,7 +47,7 @@ const vista = (b: Buffer) => new Uint8Array(b.buffer as ArrayBuffer, b.byteOffse
 const form = (datos: Record<string, string>) => new URLSearchParams(datos);
 
 // ---------------- Instagram (Reels) ----------------
-export async function publicarInstagram(video: Buffer, copy: string, info: InfoVideo): Promise<string> {
+export async function publicarInstagram(videoUrl: string, copy: string, info: InfoVideo): Promise<string> {
   if (info.duracion && (info.duracion < 3 || info.duracion > 900))
     throw new Falla(`Instagram acepta reels de 3 s a 15 min (este dura ${info.duracion} s)`);
   const tok = await igToken();
@@ -56,12 +55,14 @@ export async function publicarInstagram(video: Buffer, copy: string, info: InfoV
   const igId = process.env.IG_BUSINESS_ACCOUNT_ID;
   if (!igId) throw new Falla("falta IG_BUSINESS_ACCOUNT_ID");
 
+  // La subida "resumable" la rechaza ("The parameter video_url is required"):
+  // con login de Instagram solo sirve que IG baje el video de un enlace.
   const c = await jsonMeta(
     await fetch(`${GRAPH_IG}/${igId}/media`, {
       method: "POST",
       body: form({
         media_type: "REELS",
-        upload_type: "resumable",
+        video_url: videoUrl,
         caption: copy,
         share_to_feed: "true",
         access_token: tok,
@@ -69,13 +70,6 @@ export async function publicarInstagram(video: Buffer, copy: string, info: InfoV
     })
   );
   const cont = c.id as string;
-  await jsonMeta(
-    await fetch(`${RUPLOAD_IG}/${cont}`, {
-      method: "POST",
-      headers: { Authorization: `OAuth ${tok}`, offset: "0", file_size: String(video.length) },
-      body: vista(video),
-    })
-  );
   for (let i = 0; ; i++) {
     const s = await jsonMeta(await fetch(`${GRAPH_IG}/${cont}?fields=status_code,status&access_token=${tok}`));
     if (s.status_code === "FINISHED") break;

@@ -34,9 +34,30 @@ export async function leerVideo(id: string, partes: number): Promise<Buffer> {
   return Buffer.concat(trozos);
 }
 
+/**
+ * Instagram (con login de Instagram) no acepta el archivo directo: pide un
+ * enlace (video_url) que él mismo baja. Se sube una copia entera como mp4 y se
+ * le da un enlace firmado de 2 h. Si pesa más que el límite del almacén
+ * (50 MB por archivo), falla con un mensaje claro.
+ */
+export async function urlParaInstagram(id: string, video: Buffer): Promise<string> {
+  const supabase = createAdminClient();
+  const camino = `${id}/instagram.mp4`;
+  const { error } = await supabase.storage
+    .from(BUCKET)
+    .upload(camino, video, { contentType: "video/mp4", upsert: true });
+  if (error)
+    throw new Error(
+      `el video pesa ${Math.round(video.length / 1_048_576)} MB y el almacén solo deja archivos de 50 MB para el enlace de Instagram (${error.message})`
+    );
+  const { data, error: e2 } = await supabase.storage.from(BUCKET).createSignedUrl(camino, 2 * 3600);
+  if (e2 || !data?.signedUrl) throw new Error(`no pude hacer el enlace para Instagram: ${e2?.message}`);
+  return data.signedUrl;
+}
+
 export async function borrarVideo(id: string, partes: number): Promise<void> {
   const supabase = createAdminClient();
-  const rutas = Array.from({ length: Math.max(1, partes) }, (_, i) => ruta(id, i));
+  const rutas = [...Array.from({ length: Math.max(1, partes) }, (_, i) => ruta(id, i)), `${id}/instagram.mp4`];
   await supabase.storage.from(BUCKET).remove(rutas);
   await supabase.from("publicaciones").update({ archivo_borrado_at: new Date().toISOString() }).eq("id", id);
 }
