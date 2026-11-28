@@ -172,15 +172,15 @@ export async function entregarARoy(id: string): Promise<"enviado" | "plantilla">
 }
 
 // ---------------------------------------------------------------- ruta B (WhatsApp)
-type MediaWa = { id: string; mime_type?: string; filename?: string; caption?: string };
+type MediaWa = { id: string; mime_type?: string; filename?: string; caption?: string; tipo?: "video" | "document" };
 
 function mediaDeVideo(msg: InboundMessage): MediaWa | null {
   const raw = msg.raw as Record<string, unknown>;
-  if (msg.mediaType === "video") return (raw.video as MediaWa) ?? null;
+  if (msg.mediaType === "video") return raw.video ? { ...(raw.video as MediaWa), tipo: "video" } : null;
   if (msg.mediaType === "document") {
     const d = raw.document as MediaWa | undefined;
     const esVideo = d && ((d.mime_type ?? "").startsWith("video/") || /\.(mp4|mov|m4v)$/i.test(d.filename ?? ""));
-    return esVideo ? d! : null;
+    return esVideo ? { ...d!, tipo: "document" } : null;
   }
   return null;
 }
@@ -188,7 +188,7 @@ function mediaDeVideo(msg: InboundMessage): MediaWa | null {
 async function recibirVideoDeRoy(media: MediaWa) {
   const nombre = media.filename || `video-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.mp4`;
   const { data, error } = await db()
-    .insert({ origen: "whatsapp", estado: "recibido", nombre_archivo: nombre, mime: media.mime_type, nota_roy: media.caption ?? null })
+    .insert({ origen: "whatsapp", estado: "recibido", nombre_archivo: nombre, mime: media.mime_type, nota_roy: media.caption ?? null, wa_tipo: media.tipo ?? null })
     .select("id")
     .single();
   if (error || !data) throw new Error(`No pude registrar el video: ${error?.message}`);
@@ -200,6 +200,14 @@ async function recibirVideoDeRoy(media: MediaWa) {
     const partes = await guardarVideo(id, bytes);
     await actualizar(id, { bytes: bytes.length, partes, mime });
     const p = await prepararPublicacion(id, bytes);
+    // Mandado como "video" normal, WhatsApp lo comprime (~480p) y se vería borroso en las redes.
+    const ladoCorto = p.ancho && p.alto ? Math.min(p.ancho, p.alto) : null;
+    if (media.tipo === "video" || (ladoCorto != null && ladoCorto < 1000))
+      await textoARoy(
+        `⚠️ Ojo: WhatsApp me lo mandó comprimido${p.ancho && p.alto ? ` (${p.ancho}×${p.alto})` : ""}, así se va a ver borroso en las redes.\n\n` +
+          "Para que salga en calidad completa mándamelo como *Documento*:\n📎 → Documento → Elegir foto o video → tu video.\n\n" +
+          "Si aun así quieres usar este, contesta *publicar* con los copys de abajo."
+      );
     await mandarCopys(p, false);
   } catch (e) {
     console.error("recibirVideoDeRoy:", e);
