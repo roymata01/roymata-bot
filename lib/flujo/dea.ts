@@ -11,6 +11,12 @@ import { personalizarNombre } from "@/lib/flujo/quiero";
 
 export const TAG_FLUJO_DEA = "flujo-dea";
 
+// La masterclass fue el domingo 13-dic-2026 y YA PASÓ: el flujo DEA/CURSO
+// queda apagado (19-dic) para no seguir invitando a una clase que ya fue.
+// Con esto, comentar o escribir DEA/CURSO ya no dispara nada fijo: por
+// mensaje directo contesta la IA normal (que lleva al Instituto VITA).
+export const FLUJO_DEA_ACTIVO = false;
+
 /** Todos los nodos del flujo DEA, con los textos editados por Roy aplicados. */
 export async function nodosFlujoDea(): Promise<Record<string, NodoFlujo>> {
   let overrides: OverridesFlujo = {};
@@ -46,6 +52,7 @@ function normalizar(texto: string): string {
  * igual). "CURSO" se sumó el 14-nov (pedido de Roy): también invita a la
  * masterclass del 13 de diciembre. */
 export function esComentarioDea(texto: string | null): boolean {
+  if (!FLUJO_DEA_ACTIVO) return false;
   if (!texto || texto.length > 40) return false;
   const t = normalizar(texto);
   return /\b(dea|cursos?)\b/.test(t);

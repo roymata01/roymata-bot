@@ -344,8 +344,14 @@ export async function processInboundMessage(
       break;
     }
     // Burbuja-marcador "[AUDIO:curso]" = mandar la nota de voz REAL de Roy
-    const { markerAudio, enviarAudioPregrabado, AUDIOS_ROY } = await import("@/lib/voz/audios-pregrabados");
+    const { markerAudio, enviarAudioPregrabado, AUDIOS_ROY, AUDIOS_RETIRADOS } = await import("@/lib/voz/audios-pregrabados");
     const audioKey = markerAudio(mensaje.text);
+    // Audio retirado (hablan del curso grabado) o marcador desconocido: la
+    // burbuja se tira, nunca se manda el marcador como texto.
+    if ((audioKey && AUDIOS_RETIRADOS.has(audioKey)) || (!audioKey && /^\[AUDIO:/i.test(mensaje.text.trim()))) {
+      await supabase.from("messages").delete().eq("id", mensaje.messageId);
+      continue;
+    }
     if (audioKey) {
       try {
         const metaId = await enviarAudioPregrabado(msg.channel, msg.externalId, audioKey);

@@ -1,9 +1,12 @@
 // ============================================================
-// FLUJO QUIERO — el embudo de venta del Método HÉROE
-// (dictado por Roy el 14-oct-2026)
+// FLUJO QUIERO — el embudo del INSTITUTO VITA (Generación 2)
+// (dictado por Roy el 14-oct-2026 para el Método HÉROE; el 19-dic-2026
+// Roy lo cambió: ya no lleva al curso grabado, lleva al Instituto)
 //
-// Video en IG → comentan "QUIERO" → DM → video → seguimiento →
-// compra, o rescate del dato (clase gratis) si no pueden.
+// Video en IG/FB → comentan "QUIERO" → DM → link de /gen2 → dudas →
+// inscripción, o puerta abierta si no pueden.
+// OJO: los ids de los nodos se conservan (mandar-video, ya-lo-viste…)
+// porque de ellos cuelgan los textos guardados en bot_flujos.
 //
 // La ESTRUCTURA (fases, ramas, orden) vive aquí en código.
 // Los TEXTOS y NOTAS los edita Roy en /flujo y se guardan como
@@ -51,7 +54,7 @@ export const FLUJO_QUIERO: FaseFlujo[] = [
   {
     id: "disparador",
     nombre: "El disparador",
-    desc: "Roy sube el video a Instagram y avisa: comenta QUIERO y te mando la mini clase.",
+    desc: "Roy sube el video y avisa: comenta QUIERO y te mando la info del Instituto VITA.",
     pasos: [
       {
         tipo: "nodo",
@@ -68,7 +71,7 @@ export const FLUJO_QUIERO: FaseFlujo[] = [
   {
     id: "primer-dm",
     nombre: "Primer mensaje directo",
-    desc: "El bot abre la plática al momento. Sin vender, sin precio: solo ofrecer el video.",
+    desc: "El bot abre la plática al momento. Sin vender, sin precio: solo ofrecer la info del Instituto.",
     pasos: [
       {
         tipo: "nodo",
@@ -76,7 +79,7 @@ export const FLUJO_QUIERO: FaseFlujo[] = [
           id: "dm-inicial",
           tipo: "bot",
           titulo: "El DM de arranque",
-          texto: "oye! vi que comentaste quiero en mi video ||| quieres que te pase el video con la mini clase que grabe para ti?",
+          texto: "oyee {nombre}! vi que comentaste quiero en mi video ||| quieres que te pase la info del Instituto VITA? son 10 clases en vivo conmigo de Primeros Auxilios ;)",
           nota: "se manda al momento del comentario. va en UN solo DM (dos renglones): meta no deja mandar mas mensajes hasta que la persona conteste",
         },
       },
@@ -104,9 +107,9 @@ export const FLUJO_QUIERO: FaseFlujo[] = [
               {
                 id: "mandar-video",
                 tipo: "bot",
-                titulo: "Le manda el video",
-                texto: "va, aqui te va ||| cursos.vitarescue.com.mx/heroe ||| es una mini clase que grabe, ahi te explico todo",
-                nota: "el video ES la respuesta: ahi viene toda la info y el precio (jamas por chat). si contesta solo 'va gracias', el bot SE CALLA — nada de querer la ultima palabra",
+                titulo: "Le manda el link del Instituto",
+                texto: "va, aqui te va ||| cursos.vitarescue.com.mx/gen2?f=bot ||| empezamos el viernes 8 de enero, ahi viene todo",
+                nota: "la pagina ES la respuesta: ahi viene el video de roy, el temario, el precio y la inscripcion. si contesta solo 'va gracias', el bot SE CALLA — nada de querer la ultima palabra",
               },
             ],
             destino: "sigue en Seguimiento del video",
@@ -120,8 +123,8 @@ export const FLUJO_QUIERO: FaseFlujo[] = [
                 id: "insistida-1",
                 tipo: "bot",
                 titulo: "Insistida en dos tiempos",
-                texto: "Brendaaa ||| te paso el video? esta bueno de verdad",
-                nota: "el grito del nombre a las 5 horas, la segunda linea 2 horas despues. si en 24h no contesta, se deja y se etiqueta como frio",
+                texto: "Brendaaa ||| te paso la info del instituto?",
+                nota: "APAGADA desde el 19-dic (las insistidas automaticas no salen). antes: el grito del nombre a las 5 horas, la segunda linea 2 horas despues",
               },
             ],
             destino: "si contesta → le manda el video",
@@ -136,7 +139,7 @@ export const FLUJO_QUIERO: FaseFlujo[] = [
                 tipo: "bot",
                 titulo: "Puerta abierta",
                 texto: "va, no te preocupes ||| si un dia te interesa aqui ando",
-                nota: "se respeta el no. nada de presionar a quien nunca pidio el video",
+                nota: "se respeta el no. nada de presionar a quien no pidio la info",
               },
             ],
             destino: "fin — contacto queda etiquetado",
@@ -147,8 +150,8 @@ export const FLUJO_QUIERO: FaseFlujo[] = [
   },
   {
     id: "seguimiento",
-    nombre: "Seguimiento del video",
-    desc: "Ya tiene el link. Ahora el bot da seguimiento como lo haría Roy: una pregunta a la vez.",
+    nombre: "Seguimiento",
+    desc: "Ya tiene el link del Instituto. El bot resuelve dudas como lo haría Roy: una pregunta a la vez.",
     pasos: [
       {
         tipo: "nodo",
@@ -156,8 +159,8 @@ export const FLUJO_QUIERO: FaseFlujo[] = [
           id: "ya-lo-viste",
           tipo: "bot",
           titulo: "Primer seguimiento",
-          texto: "ya pudiste ver el video?",
-          nota: "lo manda el sistema SOLO, unas 5 horas despues de mandar el link (aunque la persona haya cerrado con un gracias). una sola pregunta, sin bombardear",
+          texto: "ya pudiste ver la info?",
+          nota: "APAGADO desde el 19-dic (las insistidas automaticas no salen). antes lo mandaba el sistema solo, unas 5 horas despues del link",
         },
       },
       {
@@ -166,8 +169,8 @@ export const FLUJO_QUIERO: FaseFlujo[] = [
           id: "que-te-parecio",
           tipo: "bot",
           titulo: "Si ya lo vio",
-          texto: "que te parecio? ||| con que idea te quedas?",
-          nota: "platica genuina sobre el video, no interrogatorio. una burbuja y espera respuesta",
+          texto: "que te parecio? ||| tienes alguna duda?",
+          nota: "cuando la persona retoma la platica despues de ver la pagina. una burbuja y espera respuesta",
         },
       },
       {
@@ -176,8 +179,8 @@ export const FLUJO_QUIERO: FaseFlujo[] = [
           id: "cierre",
           tipo: "bot",
           titulo: "La pregunta de cierre",
-          texto: "te interesa el curso?",
-          nota: "directa y sin rodeos, cuando la platica del video ya fluyo",
+          texto: "te animas a entrar?",
+          nota: "directa y sin rodeos, cuando ya resolvio sus dudas",
         },
       },
       {
@@ -194,15 +197,15 @@ export const FLUJO_QUIERO: FaseFlujo[] = [
                 id: "inscripcion",
                 tipo: "bot",
                 titulo: "Acompañar la inscripción",
-                texto: "va! aqui te dejo tu acceso ||| cursos.vitarescue.com.mx/heroe/comprar ||| cualquier cosa con tu inscripcion me dices",
-                nota: "el link de compra SOLO cuando ya dijo que lo quiere. si se traba o duda: recordarle la garantia de 7 dias",
+                texto: "va! ahi mismo en la pagina te inscribes, hasta abajo ||| cursos.vitarescue.com.mx/gen2?f=bot ||| cualquier cosa con tu inscripcion me dices",
+                nota: "es el mismo link: la inscripcion esta en la pagina. si se traba o duda: recordarle la garantia de 7 dias",
               },
               {
                 id: "felicitacion",
                 tipo: "bot",
                 titulo: "Cuando se detecta su compra",
                 texto: "yaaa vi tu inscripcion {nombre}! bienvenido al metodo heroe 🙌 ||| checa tu correo, ahi esta tu acceso. empieza con el modulo 1 y cualquier duda aqui ando",
-                nota: "la manda el sistema solo al detectar la compra (cruza el correo de la platica con los alumnos). desde ese momento se apaga TODA la presion con esa persona",
+                nota: "SOLO para quien compro el curso grabado (metodo heroe) antes del cambio: la manda el sistema al detectar esa compra. para el instituto todavia no hay felicitacion automatica",
               },
             ],
             destino: "compra detectada → felicitación + fin de la presión",
@@ -216,11 +219,11 @@ export const FLUJO_QUIERO: FaseFlujo[] = [
                 id: "entender",
                 tipo: "bot",
                 titulo: "Entender + un intento más",
-                texto: "lo entiendo, no te preocupes ||| mira, el curso es a tu ritmo y te llevas los certificados y los manuales ||| y si en los primeros 7 dias sientes que no es para ti, te regreso tu dinero",
-                nota: "UN solo intento mas. si cambia de opinion → link de compra. si sigue en no → clase gratis",
+                texto: "lo entiendo, no te preocupes ||| mira, si un viernes no puedes la clase queda grabada, y con tarjeta de credito lo puedes pagar hasta en 6 meses sin intereses ||| y tomas la primera clase y si en 7 dias sientes que no es para ti, te regreso tu dinero",
+                nota: "UN solo intento mas. si cambia de opinion → link de la pagina. si sigue en no → puerta abierta",
               },
             ],
-            destino: "si sigue en no → Rescate del dato",
+            destino: "si sigue en no → Puerta abierta",
           },
           {
             id: "no-contesta-2",
@@ -231,11 +234,11 @@ export const FLUJO_QUIERO: FaseFlujo[] = [
                 id: "insistida-2",
                 tipo: "bot",
                 titulo: "Última insistida",
-                texto: "oye, si pudiste ver el video? jaja",
-                nota: "una sola vez por persona. si de plano no contesta, pasa directo al Rescate del dato",
+                texto: "oye, si pudiste ver la info? jaja",
+                nota: "APAGADA desde el 19-dic (las insistidas automaticas no salen)",
               },
             ],
-            destino: "sin respuesta → Rescate del dato",
+            destino: "sin respuesta → ahi se queda",
           },
         ],
       },
@@ -243,17 +246,17 @@ export const FLUJO_QUIERO: FaseFlujo[] = [
   },
   {
     id: "rescate",
-    nombre: "Rescate del dato",
-    desc: "No compró, pero no se va con las manos vacías: se vuelve interesado de VITA.",
+    nombre: "Puerta abierta",
+    desc: "No se inscribió: se respeta, sin prometer nada que no exista, y la puerta queda abierta.",
     pasos: [
       {
         tipo: "nodo",
         nodo: {
           id: "clase-gratis",
           tipo: "bot",
-          titulo: "La clase gratis",
-          texto: "va, no hay problema ||| mira, el proximo mes voy a dar una clase gratis en vivo ||| te late que te avise? pasame tu nombre y tu correo y te mando la invitacion",
-          nota: "tono de regalo, no de consolacion. aqui es donde se rescata el dato",
+          titulo: "Si de plano no",
+          texto: "va, no hay problema ||| si te animas aqui ando",
+          nota: "desde el 19-dic ya NO se promete una clase gratis (no hay una programada). se respeta el no y ahi termina",
         },
       },
       {
@@ -262,8 +265,8 @@ export const FLUJO_QUIERO: FaseFlujo[] = [
           id: "guardar-dato",
           tipo: "accion",
           titulo: "Guardar en la base de interesados",
-          texto: "el bot guarda nombre + correo en la lista de interesados de vita y etiqueta el contacto para la invitacion de la clase gratis",
-          nota: "de esta lista salen las invitaciones de la proxima clase gratis en vivo",
+          texto: "si la persona deja su nombre y correo por su cuenta, el bot los guarda en la lista de interesados de vita",
+          nota: "ya no se piden a cambio de una clase gratis",
         },
       },
       {
@@ -283,7 +286,7 @@ export const FLUJO_QUIERO: FaseFlujo[] = [
 // Las reglas que aplican en TODO el flujo (ya viven en la
 // personalización del bot; aquí solo se recuerdan).
 export const REGLAS_DE_ORO = [
-  "el precio JAMAS se da por chat — el video es quien lo dice",
+  "el precio del instituto SI se puede decir (solo el vigente del dia) y siempre con el link de la pagina",
   "cero preguntas sociales (nada de como estas, a que te dedicas)",
   "minusculas, sin acentos, typos de vez en cuando — como escribe roy",
   "mensajes de 1 linea, maximo 2",

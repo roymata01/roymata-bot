@@ -18,13 +18,13 @@ export async function manejarRespuestaFlujoQuiero(
 
   const supabase = createAdminClient();
 
-  // ¿Ya se le mandó el video? Entonces este "si" es de otra cosa — que la IA siga.
+  // ¿Ya se le mandó el link del Instituto? Entonces este "si" es de otra cosa — que la IA siga.
   const { data: conVideo } = await supabase
     .from("messages")
     .select("id")
     .eq("conversation_id", conversationId)
     .eq("direction", "out")
-    .ilike("content", "%/heroe%")
+    .ilike("content", "%/gen2%")
     .limit(1);
   if (conVideo?.length) return false;
 

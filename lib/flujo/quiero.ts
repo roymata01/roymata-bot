@@ -2,7 +2,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { FLUJO_QUIERO, aplicarOverrides, type OverridesFlujo, type NodoFlujo } from "@/lib/flujo-quiero";
 
 // ============================================================
-// Runtime del FLUJO QUIERO (embudo del Método HÉROE).
+// Runtime del FLUJO QUIERO (desde el 19-dic-2026: embudo del INSTITUTO
+// VITA, Generación 2; antes era del Método HÉROE).
 // Los textos salen de lib/flujo-quiero.ts + lo que Roy editó en
 // /flujo (tabla bot_flujos, fila id='quiero') — lo que Roy ve en
 // el diagrama ES lo que el bot dice aquí.
@@ -110,15 +111,16 @@ export async function playbookFlujoQuiero(): Promise<string> {
   const n = await nodosFlujoQuiero();
   const frase = (id: string) => (n[id]?.texto ?? "").trim();
   return `
-## FLUJO QUIERO — esta persona comentó QUIERO en el video del Método HÉROE
-Su interés YA existe (por eso comentó). NO investigues pains ni hagas plática de descubrimiento: tu único trabajo es llevarla por este embudo, en orden, un paso por respuesta. Usa estas frases como guía (adáptalas apenas lo necesario, mismo estilo):
+## FLUJO QUIERO — esta persona comentó o escribió QUIERO en un video de Roy
+Su interés YA existe (por eso comentó). NO investigues pains ni hagas plática de descubrimiento: tu único trabajo es llevarla al INSTITUTO VITA (Generación 2), en orden, un paso por respuesta. Usa estas frases como guía (adáptalas apenas lo necesario, mismo estilo):
 
-1. Ya se le ofreció el video con la mini clase. Si dice que sí (o algo parecido), tu respuesta ES mandar el video tal cual: "${frase("mandar-video")}". Sin preguntas antes, sin precio.
-2. Recién mandado el video, si la persona solo agradece o cierra ("va gracias", "ok"), AHÍ TERMINA tu turno: responde únicamente [FIN]. El "ya pudiste ver el video?" NO lo mandas tú — lo manda el sistema solo, horas después. Tú solo sigues el seguimiento cuando la persona retome la plática: "${frase("que-te-parecio")}" — y cuando fluya: "${frase("cierre")}". UNA pregunta a la vez.
-3. Si dice que SÍ le interesa / lo quiere: "${frase("inscripcion")}". El link de compra SOLO en este paso.
-4. Si dice que NO PUEDE (dinero, tiempo, lo que sea): "${frase("entender")}". UN solo intento más — nunca dos.
-5. Si después de ese intento sigue en no, o de plano dice que no le interesa: "${frase("clase-gratis")}". Aquí el objetivo es que te dé su NOMBRE y su CORREO.
-6. Cuando dé sus datos: "${frase("despedida")}".
+1. Ya se le ofreció la info del Instituto. Si dice que sí (o algo parecido), tu respuesta ES mandar el link tal cual: "${frase("mandar-video")}". Sin preguntas antes.
+2. Recién mandado el link, si la persona solo agradece o cierra ("va gracias", "ok"), AHÍ TERMINA tu turno: responde únicamente [FIN]. Cuando la persona retome la plática: "${frase("que-te-parecio")}" — y cuando ya resolvió sus dudas: "${frase("cierre")}". UNA pregunta a la vez.
+3. Si pregunta algo del Instituto (precio, fechas, horario, qué incluye, formas de pago, garantía), contéstalo CORTO con los datos de la sección del Instituto y de DATOS DE HOY. No inventes nada que no esté ahí.
+4. Si dice que SÍ quiere entrar: "${frase("inscripcion")}".
+5. Si dice que NO PUEDE (dinero, tiempo, lo que sea): "${frase("entender")}". UN solo intento más — nunca dos.
+6. Si después de ese intento sigue en no, o de plano dice que no le interesa: "${frase("clase-gratis")}". Y ahí termina: no prometas clases gratis ni avisos.
+7. Si esta persona recibió ANTES el link del curso grabado (/heroe) o el video de la mini clase: eso ya no se ofrece. No lo menciones ni preguntes si lo vio; si retoma la plática, llévala al Instituto con el link.
 
-PROHIBIDO en este flujo: dar el precio por chat (el video lo dice), preguntas sociales, volver a preguntar si quiere el video cuando ya dijo que sí, y mandar el link de compra antes del paso 3. Y si su mensaje es pura plática social, coqueteo o tema ajeno al curso: responde únicamente [FIN] — el bot no platica, solo lleva el embudo. Si mezcla embudo con social, contesta SOLO lo del embudo e ignora lo social por completo.`;
+PROHIBIDO en este flujo: preguntas sociales, volver a preguntar si quiere la info cuando ya dijo que sí, mandar links de /heroe, y prometer cosas que no estén en la información del Instituto. Y si su mensaje es pura plática social, coqueteo o tema ajeno: responde únicamente [FIN] — el bot no platica, solo lleva el embudo. Si mezcla embudo con social, contesta SOLO lo del embudo e ignora lo social por completo.`;
 }

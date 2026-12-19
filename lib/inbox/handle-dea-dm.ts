@@ -1,6 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendForChannel } from "@/lib/meta/send-message";
-import { burbujasDeNodoDea, TAG_FLUJO_DEA } from "@/lib/flujo/dea";
+import { burbujasDeNodoDea, TAG_FLUJO_DEA, FLUJO_DEA_ACTIVO } from "@/lib/flujo/dea";
 import type { Channel } from "@/types/database";
 
 // "DEA" o "CURSO" mandado por MENSAJE directo (no comentario): el CTA del
@@ -18,6 +18,7 @@ export async function handleDeaDm(
   externalId: string,
   content: string | null
 ): Promise<boolean> {
+  if (!FLUJO_DEA_ACTIVO) return false; // la masterclass ya pasó (19-dic)
   const texto = (content ?? "").trim();
   if (!texto || texto.length > 30 || !PATRON_DEA_DM.test(texto)) return false;
 

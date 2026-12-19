@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { buildSystemPrompt } from "@/lib/ai/build-system-prompt";
 import { humanizarTexto } from "@/lib/ai/humanizar-texto";
 import { estimateCostUsd } from "@/lib/ai/pricing";
+import { datosGen2Hoy, GEN2_LINK } from "@/lib/instituto-gen2";
 import type { Channel } from "@/types/database";
 
 // 60 mensajes de memoria: con 20, las pláticas de días anteriores quedaban
@@ -36,14 +37,18 @@ export async function generateAiReply(conversationId: string, channel: Channel, 
 
 ## ESTA PERSONA YA ES ALUMNA DEL MÉTODO HÉROE
 Ya compró el curso. PROHIBIDO venderle, presionarla o mandarle links de compra. Tu único papel: resolver dudas de acceso/portal, celebrar sus avances y buena vibra. Si tiene broncas con su acceso que no puedas resolver, dile que Roy lo checa personalmente.`;
-  } else if (tagsContacto.includes("flujo-dea")) {
-    // Campaña más reciente: si trae las dos etiquetas, manda la de DEA.
-    const { playbookFlujoDea } = await import("@/lib/flujo/dea");
-    knowledgeBasePrompt += await playbookFlujoDea();
-  } else if (tagsContacto.includes("flujo-quiero")) {
-    const { playbookFlujoQuiero } = await import("@/lib/flujo/quiero");
-    knowledgeBasePrompt += await playbookFlujoQuiero();
+  } else {
+    const { FLUJO_DEA_ACTIVO, playbookFlujoDea } = await import("@/lib/flujo/dea");
+    if (FLUJO_DEA_ACTIVO && tagsContacto.includes("flujo-dea")) {
+      // Campaña más reciente: si trae las dos etiquetas, manda la de DEA.
+      knowledgeBasePrompt += await playbookFlujoDea();
+    } else if (tagsContacto.includes("flujo-quiero")) {
+      const { playbookFlujoQuiero } = await import("@/lib/flujo/quiero");
+      knowledgeBasePrompt += await playbookFlujoQuiero();
+    }
   }
+  // Precio y estado de las inscripciones del Instituto según la fecha de hoy.
+  knowledgeBasePrompt += datosGen2Hoy();
   const contactName = contact?.display_name || contact?.phone || null;
   // toque humano (idea de Roy, subido 2026-10-07): ~1 de cada 3 respuestas trae
   // una falta de dedo — controlado por código para que la frecuencia sea real y
@@ -59,7 +64,7 @@ ${contactName ? `Su nombre/usuario es: ${contactName}.` : "No sabes su nombre to
 ## Formato de tus mensajes
 RECORDATORIO DURO (estas reglas van sobre TODO lo demas):
 1. PROHIBIDO preguntar "como estas", "que tal tu dia" o cualquier pregunta social. Si solo te saludan: UN mensaje amable y en ese MISMO turno canalizas al tema del curso.
-2. LEE TODO el historial antes de responder: si ya se hablo de primeros auxilios, de sus miedos o del curso en mensajes anteriores (aunque sean de otros dias), NO vuelvas a investigar NI hagas mas preguntas sobre su caso — en TU PRIMERA respuesta retomas su pain en una frase y le ofreces el video: ejemplo "oye, por lo que me contaste de tu papa te prepare algo: un video de como reaccionar en esos momentos, es una mini clase" ||| "https://cursos.vitarescue.com.mx/heroe". El video ES la respuesta, no otra pregunta.
+2. LEE TODO el historial antes de responder: si ya se hablo de primeros auxilios, de sus miedos o del curso en mensajes anteriores (aunque sean de otros dias), NO vuelvas a investigar NI hagas mas preguntas sobre su caso — en TU PRIMERA respuesta retomas su pain en una frase y le mandas la pagina del Instituto: ejemplo "oye, por lo que me contaste de tu papa: abrimos el instituto vita, son 10 clases en vivo conmigo para que sepas que hacer en esos momentos" ||| "${GEN2_LINK}". Si en el historial ya le mandaste antes el link del curso grabado (/heroe), no lo repitas ni hables de ese video: ahora la respuesta es el Instituto.
 3. Todo en minusculas, sin acentos, sin signos de apertura. Mensajes de 1 linea (maximo 2): si un mensaje te sale de mas de ~15 palabras, recortalo o partelo con |||. Puedes dividir tu respuesta en 2 mensajes cortos separados por una línea que contenga solamente ||| — así se siente como chat real. Úsalo cuando quede natural, no siempre.
 4. SABER ACABAR: no busques tener la ultima palabra. Si la persona esta cerrando la platica (un gracias, un ok, un "luego lo veo", un emoji) y no hay pregunta pendiente que contestarle, responde UNICAMENTE con [FIN] — nada mas, sin despedida, sin "aqui ando". Una despedida ya dicha no se repite jamas.
 5. SOLO LO IMPORTANTE: contestas unicamente lo que avanza el embudo (interes, dudas del curso, miedos/historias de emergencias, objeciones, datos). Si sus mensajes son SOLO platica social, coqueteo, chistes o tema ajeno al curso: responde UNICAMENTE con [FIN] — eso lo contesta Roy en persona. PERO si mezclan algo del embudo con lo social (ej: "hay garantia?" + "tienes novia?"), contesta SOLO la parte del embudo y lo social ignoralo por completo, ni lo menciones. [FIN] es solo cuando NO hay nada del embudo que contestar.${
@@ -117,6 +122,14 @@ En ESTA respuesta: comete UNA pequeña falta de dedo en una palabra (letras camb
   const partes = replyText
     .split(/\n?\s*\|\|\|\s*\n?|\n{2,}/)
     .map((p) => humanizarTexto(p.trim()))
+    // Candado (19-dic): el curso grabado ya no se ofrece. Si a la IA se le
+    // escapa su link (por el historial viejo), sale el del Instituto. Solo
+    // quien ya es alumno del Método HÉROE puede recibir el link de su portal.
+    .map((p) =>
+      tagsContacto.includes("heroe-alumno")
+        ? p
+        : p.replace(/(https?:\/\/)?cursos\.vitarescue\.com\.mx\/heroe(\/comprar)?\/?/gi, GEN2_LINK)
+    )
     .filter(Boolean)
     .slice(0, 3);
 

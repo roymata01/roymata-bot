@@ -23,6 +23,10 @@ export async function sendInviteFollowUpIfFirstReply(
   contactId: string,
   externalId: string
 ): Promise<boolean> {
+  // Este seguimiento ("Pudiste registrarte?" + tarjeta de la masterclass) era
+  // de la masterclass del 13-dic-2026, que ya pasó: apagado (19-dic).
+  if (Date.now() > new Date("2026-12-14T03:00:00Z").getTime()) return false;
+
   const supabase = createAdminClient();
 
   const { data: history } = await supabase

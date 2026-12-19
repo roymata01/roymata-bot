@@ -20,21 +20,21 @@ export async function GET(req: NextRequest) {
         .from("messages")
         .select("conversation_id")
         .eq("direction", "out")
-        .ilike("content", "%/heroe%")
+        .ilike("content", "%/gen2%")
         .gt("created_at", hace24h)
         .limit(2000),
       supabase.from("lista_espera_gen2").select("id").gt("updated_at", hace24h).limit(500),
-      supabase.from("heroe_alumnos").select("email").gt("inscrito_en", hace24h).limit(200),
+      supabase.from("gen2_alumnos").select("email, monto_centavos").gt("inscrito_en", hace24h).limit(500),
       supabase.from("pedidos").select("total_centavos").eq("estado", "pagado").gt("pagado_at", hace24h).limit(200),
     ]);
 
   const quieros = (invites ?? []).filter((i) => /quiero/i.test(String(i.comment_text ?? ""))).length;
   const videosEnviados = new Set((videos ?? []).map((v) => v.conversation_id)).size;
-  const ventasHeroe = ventas?.length ?? 0;
+  const ventasGen2 = ventas?.length ?? 0;
   const ventasTienda = pedidos?.length ?? 0;
-  const ingresos = ventasHeroe * 997 + (pedidos ?? []).reduce((s, p) => s + (p.total_centavos as number), 0) / 100;
+  const ingresos = (ventas ?? []).reduce((s, v) => s + ((v.monto_centavos as number) ?? 0), 0) / 100 + (pedidos ?? []).reduce((s, p) => s + (p.total_centavos as number), 0) / 100;
 
-  const texto = `Corte del día — QUIERO: ${quieros} · videos enviados: ${videosEnviados} · datos capturados: ${lista?.length ?? 0} · ventas HÉROE: ${ventasHeroe} · pedidos tienda: ${ventasTienda} · ingresos: $${ingresos.toLocaleString("es-MX")}`;
+  const texto = `Corte del día — QUIERO: ${quieros} · links del Instituto enviados: ${videosEnviados} · datos capturados: ${lista?.length ?? 0} · inscritos Gen 2: ${ventasGen2} · pedidos tienda: ${ventasTienda} · ingresos: $${ingresos.toLocaleString("es-MX")}`;
 
   // vía el canal único de avisos (manda WA + escribe el log)
   await fetch(`${req.nextUrl.origin}/api/avisos/roy-wa`, {

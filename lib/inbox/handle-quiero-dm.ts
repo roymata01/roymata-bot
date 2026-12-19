@@ -27,13 +27,13 @@ export async function handleQuieroDm(
   const tags = Array.from(new Set([...(contacto?.tags ?? []), TAG_FLUJO_QUIERO]));
   await supabase.from("contacts").update({ tags }).eq("id", contactId);
 
-  // ¿Ya tiene el video? Entonces no se repite — que la IA siga el embudo.
+  // ¿Ya tiene el link del Instituto? Entonces no se repite — que la IA siga el embudo.
   const { data: conVideo } = await supabase
     .from("messages")
     .select("id")
     .eq("conversation_id", conversationId)
     .eq("direction", "out")
-    .ilike("content", "%/heroe%")
+    .ilike("content", "%/gen2%")
     .limit(1);
   if (conVideo?.length) return false;
 

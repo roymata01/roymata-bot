@@ -1,4 +1,4 @@
-import { canalApagado } from "@/lib/inbox/canal-apagado";
+import { canalApagado, INSISTIDAS_ACTIVAS } from "@/lib/inbox/canal-apagado";
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendForChannel } from "@/lib/meta/send-message";
@@ -43,6 +43,9 @@ export async function GET(req: NextRequest) {
   }
   const hora = horaCdmx();
   if (hora < 9 || hora >= 22) return NextResponse.json({ dormido: true, hora });
+
+  // 19-dic: insistidas apagadas (hablan del video del curso grabado).
+  if (!INSISTIDAS_ACTIVAS) return NextResponse.json({ apagado: "insistidas" });
 
   const supabase = createAdminClient();
   // El apagador general del bot también apaga las insistidas (Roy 12-oct).

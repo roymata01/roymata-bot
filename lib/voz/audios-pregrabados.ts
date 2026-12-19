@@ -20,6 +20,11 @@ export const AUDIOS_ROY = {
 
 export type AudioRoyKey = keyof typeof AUDIOS_ROY;
 
+// 19-dic-2026: el bot ya no ofrece el curso grabado (ahora lleva al Instituto
+// VITA). Estas notas de voz hablan de ese curso y NO se mandan; solo queda
+// "soy_yo". Si la IA pide una retirada, el pipeline tira la burbuja.
+export const AUDIOS_RETIRADOS: ReadonlySet<string> = new Set(["curso", "garantia", "empujon", "papas", "seguimiento"]);
+
 /** Si una burbuja es un marcador de audio ("[AUDIO:curso]"), devuelve la clave. */
 export function markerAudio(texto: string): AudioRoyKey | null {
   const m = /^\[AUDIO:([a-z_]+)\]$/i.exec((texto ?? "").trim());
