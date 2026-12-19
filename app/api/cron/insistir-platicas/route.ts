@@ -1,3 +1,4 @@
+import { canalApagado } from "@/lib/inbox/canal-apagado";
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendForChannel } from "@/lib/meta/send-message";
@@ -93,6 +94,7 @@ export async function GET(req: NextRequest) {
       const lastIn = new Date(conv.last_inbound_at as string).getTime();
       const lastMsg = new Date(conv.last_message_at as string).getTime();
       if (lastMsg <= lastIn) continue; // la última palabra la tiene él
+      if (canalApagado(conv.channel)) continue; // apagador por canal (19-dic)
       if (conv.channel === "whatsapp" && ahora - lastIn > 22 * 3600_000) continue;
 
       const contacto = conv.contacts as unknown as Contacto | null;
@@ -150,6 +152,7 @@ export async function GET(req: NextRequest) {
       const lastIn = new Date(conv.last_inbound_at as string).getTime();
       const lastMsg = new Date(conv.last_message_at as string).getTime();
       if (lastMsg > lastIn) continue; // el bot ya dijo algo después — no aplica
+      if (canalApagado(conv.channel)) continue; // apagador por canal (19-dic)
       if (conv.channel === "whatsapp" && ahora - lastIn > 22 * 3600_000) continue;
 
       const contacto = conv.contacts as unknown as Contacto | null;
@@ -209,6 +212,7 @@ export async function GET(req: NextRequest) {
       const lastIn = new Date(conv.last_inbound_at as string).getTime();
       const lastMsg = new Date(conv.last_message_at as string).getTime();
       if (lastMsg <= lastIn) continue;
+      if (canalApagado(conv.channel)) continue; // apagador por canal (19-dic)
       if (conv.channel === "whatsapp" && ahora - lastIn > 22 * 3600_000) continue;
 
       const contacto = conv.contacts as unknown as Contacto | null;

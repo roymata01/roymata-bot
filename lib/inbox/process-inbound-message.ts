@@ -22,6 +22,7 @@ import { generateAiReply } from "@/lib/ai/generate-reply";
 import { sendForChannel } from "@/lib/meta/send-message";
 import { runWorkflows } from "@/lib/workflows/run-workflows";
 import { paramedicoCobertura, manejarRespuestaCobertura } from "@/lib/inbox/handle-cobertura";
+import { canalApagado } from "@/lib/inbox/canal-apagado";
 import type { InboundMessage } from "@/lib/meta/types";
 
 export async function processInboundMessage(
@@ -180,6 +181,11 @@ export async function processInboundMessage(
   // atender" sin IA. Va antes de los flujos QUIERO/DEA: aplica a cualquiera.
   const conferencia = await handleConferenciaDm(conversation.id, contact.id, msg.channel, msg.externalId, msg.content);
   if (conferencia) return;
+
+  // APAGADOR POR CANAL (Roy 19-dic): Instagram y Facebook apagados — de aquí
+  // para abajo (QUIERO, DEA, palabra clave, seguimiento, IA) no sale nada por
+  // esos canales. Lo de arriba (emergencias, CONFERENCIA para escuelas) sí.
+  if (canalApagado(msg.channel) && !esCuentaPrueba) return;
 
   // FLUJO QUIERO del Método HÉROE (14-oct): quien entró por el comentario
   // QUIERO trae la etiqueta del flujo — su "si" corto al ofrecimiento manda

@@ -1,3 +1,4 @@
+import { canalApagado } from "@/lib/inbox/canal-apagado";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { estaExcluido } from "@/lib/inbox/handle-facebook-comment";
 import { nombreDesdeUsername } from "@/lib/ai/name-from-username";
@@ -34,6 +35,7 @@ export async function handleComentarioDea(comment: ComentarioDea) {
   const { data: settings } = await supabase
     .from("assistant_settings").select("is_paused").eq("id", 1).single();
   if (settings?.is_paused && !esPrueba) return;
+  if (canalApagado(comment.channel) && !esPrueba) return; // apagador por canal (19-dic)
 
   // Comentar DEA es pedir el registro explícitamente: no se excluye a quien
   // Roy sigue. La lista manual de excluidos sí se respeta en ambos canales.

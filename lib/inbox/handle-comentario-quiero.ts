@@ -1,3 +1,4 @@
+import { canalApagado } from "@/lib/inbox/canal-apagado";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { estaExcluido } from "@/lib/inbox/handle-facebook-comment";
 import { nombreDesdeUsername } from "@/lib/ai/name-from-username";
@@ -33,6 +34,7 @@ export async function handleComentarioQuiero(comment: ComentarioQuiero) {
   const { data: settings } = await supabase
     .from("assistant_settings").select("is_paused").eq("id", 1).single();
   if (settings?.is_paused && !esPrueba) return;
+  if (canalApagado(comment.channel) && !esPrueba) return; // apagador por canal (19-dic)
 
   // A diferencia de la invitación general, aquí NO se excluye a la gente que
   // Roy sigue: comentar QUIERO es pedir el video explícitamente. La lista

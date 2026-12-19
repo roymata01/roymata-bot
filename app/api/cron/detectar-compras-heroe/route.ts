@@ -1,3 +1,4 @@
+import { canalApagado } from "@/lib/inbox/canal-apagado";
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendForChannel } from "@/lib/meta/send-message";
@@ -34,6 +35,7 @@ export async function GET(req: NextRequest) {
 
   const detectados: string[] = [];
   for (const contacto of candidatos) {
+    if (canalApagado(contacto.channel)) continue; // apagador por canal (19-dic)
     const { data: conv } = await supabase
       .from("conversations")
       .select("id")

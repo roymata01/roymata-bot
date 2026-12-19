@@ -1,3 +1,4 @@
+import { canalApagado } from "@/lib/inbox/canal-apagado";
 import { comentarioRelacionadoConClase } from "@/lib/ai/comment-relevance";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { conRef } from "@/lib/meta/link-ref";
@@ -50,7 +51,7 @@ export async function handleFacebookComment(comment: FacebookComment) {
 
   const { data: settings } = await supabase.from("assistant_settings").select("*").eq("id", 1).single();
   const config = settings as { comment_dm_enabled?: boolean; comment_dm_text?: string; is_paused?: boolean } | null;
-  if (!config?.comment_dm_enabled || !config.comment_dm_text || config.is_paused) return;
+  if (!config?.comment_dm_enabled || !config.comment_dm_text || config.is_paused || canalApagado("messenger")) return;
 
   // Gente que Roy sigue/conoce: sin DM
   if (await estaExcluido(supabase, "messenger", comment.userName)) return;

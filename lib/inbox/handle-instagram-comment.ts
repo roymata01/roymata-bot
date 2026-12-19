@@ -1,3 +1,4 @@
+import { canalApagado } from "@/lib/inbox/canal-apagado";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { comentarioRelacionadoConClase } from "@/lib/ai/comment-relevance";
 import { estaExcluido } from "@/lib/inbox/handle-facebook-comment";
@@ -30,7 +31,7 @@ export async function handleInstagramComment(comment: InstagramComment) {
   const { data: settings } = await supabase.from("assistant_settings").select("*").eq("id", 1).single();
   const config = settings as { comment_dm_enabled?: boolean; comment_dm_text?: string; is_paused?: boolean } | null;
   // el apagado de emergencia (is_paused) también frena las invitaciones
-  if (!config?.comment_dm_enabled || !config.comment_dm_text || config.is_paused) return;
+  if (!config?.comment_dm_enabled || !config.comment_dm_text || config.is_paused || canalApagado("instagram")) return;
 
   // ESTRATEGIA 2026-09-23 (pedido de Roy): el DM es un ABREPLÁTICA para TODO
   // comentario — ya no se filtra por relevancia; la venta del Instituto la
