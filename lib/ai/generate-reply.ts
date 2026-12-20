@@ -130,6 +130,8 @@ En ESTA respuesta: comete UNA pequeña falta de dedo en una palabra (letras camb
         ? p
         : p.replace(/(https?:\/\/)?cursos\.vitarescue\.com\.mx\/heroe(\/comprar)?\/?/gi, GEN2_LINK)
     )
+    // La masterclass del 13-dic ya pasó: su link tampoco sale nunca.
+    .map((p) => p.replace(/(https?:\/\/)?cursos\.vitarescue\.com\.mx\/masterclass\/?/gi, GEN2_LINK))
     .filter(Boolean)
     .slice(0, 3);
 

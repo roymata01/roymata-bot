@@ -46,5 +46,6 @@ export function datosGen2Hoy(ahora: Date = new Date()): string {
 Hoy es ${hoy} (hora de Ciudad de Mexico).
 ${estado}
 - El unico link que mandas para el Instituto es: ${GEN2_LINK}
-- El curso grabado (Metodo Heroe) YA NO se ofrece: nunca mandes links de /heroe ni hables de "el video" o "la mini clase".`;
+- El curso grabado (Metodo Heroe) YA NO se ofrece: nunca mandes links de /heroe ni hables de "el video" o "la mini clase".
+- La masterclass gratis "Salva la Navidad" YA PASO (fue el domingo 13 de diciembre) y su repeticion ya no esta disponible. Aunque en el historial aparezca su invitacion o su link, NUNCA mandes cursos.vitarescue.com.mx/masterclass ni le digas a nadie que se registre o que revise su correo de registro. Si alguien habla de ella o dice que se registro: dile en corto que esa clase ya fue, y que lo que esta abierto ahorita es el Instituto VITA, con el link de arriba.`;
 }
